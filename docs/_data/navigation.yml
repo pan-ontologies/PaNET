@@ -3,14 +3,22 @@
   link: "/"
   description: General information on PaNET
   subnav:
-    - name: Scope of PaNET
+    - name: Introduction
       link: "/"
+    - name: Technical Overview
+      link: "/overview.html"
     - name: Applications
       link: "/applications.html"
       description: Applications, terminology registries, mappings and projects related to PaNET
     - name: News
       link: "/news.html"
       description: News and Highlights
+    - name: Contact
+      link:  "/contact.html"
+      description: Getting into Contact
+    - name: Download
+      link:  "/download.html"
+      description: Download
 
 - name: Browse
   link: "/ontology_specifications.html"
