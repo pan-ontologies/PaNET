@@ -199,7 +199,15 @@
             <li>Remove the logical axioms associated with the obsolete
                 term by clearing the <b>Parent IRI</b> and
                 <b>Equivalent</b> columns, as well as any other columns
-                that generate logical axioms.</li>
+                that generate logical axioms.
+                
+                As an exception, when a term is obsoleted because it
+                duplicates a semantically equivalent term, record the
+                IRI of the retained term in the <b>Equivalent</b>
+                column to preserve backward compatibility and support
+                reasoning over legacy annotations. The retained term
+                must also be recorded in the <b>Replaced by</b> column.
+            </li>
         
             <li>Review all other terms in the CSV file that reference the
                 obsolete term. Update their parent classes and logical
@@ -210,7 +218,9 @@
                 perform the relevant validation and consistency checks.
                 Verify that the obsolete term retains its original IRI,
                 is marked as deprecated, and is no longer involved in
-                logical axioms.</li>
+                asserted logical axioms, except for an equivalence
+                axiom to the retained term where terms have been merged
+                to preserve backward compatibility.</li>
         </ol>
         
         <p>Obsolete terms must not be used for new annotations. Users
