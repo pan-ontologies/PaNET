@@ -13,7 +13,7 @@
         <p>The issue is <b>created</b> by someone who has found (or believes they have found) a
             problem with PaNET. The issue's description (provided by the person submitting the
             issue) indicates what problem they are trying to resolve. The description may propose a
-            change to the ontology (e.g., add a new term, retire a term). Any such proposal change
+            change to the ontology (e.g., add a new term, obsolete a term). Any such proposal change
             should be taken as a hint: the important part is to resolve the underlying problem,
             which may be best achieved by doing something other than what is proposed.</p>
         
@@ -90,8 +90,8 @@
             words, a term may be removed only if it was added more recently than the most recent
             release.</p>
         
-        <p>If the term is present in one or more releases then the problematic term must be retired
-            instead. See below, in <a href="#term-retiring">Retiring a term</a>, for more details.
+        <p>If the term is present in one or more releases then the problematic term must be obsoleted
+            instead. See below, in <a href="#term-obsoleting">Obsoleting a term</a>, for more details.
             </p>
         
         <p>Removing a term follows the procedure described in
@@ -115,12 +115,13 @@
     </details>
 
     <details>
-        <summary class="h2">Retiring a term</summary>
-        <h2 class="hidden" id="term-retiring">Retiring a term</h2>
-        <p>This process is based on <a href="https://github.com/geneontology/go-ontology/blob/master/docs/Principles.md#term-obsoletion">
-            Geneontology's Principles for term obsoletion</a>.</p>
+        <summary class="h2">Obsoleting a term</summary>
+        <h2 class="hidden" id="term-obsoleting">Obsoleting a term</h2>
+        <p>This process is based on <a href="https://wiki.geneontology.org/Obsoleting_an_Existing_Ontology_Term">
+            Geneontology's Wikipage for obsoleting an existing ontology term</a> and <a href="https://oboacademy.github.io/obook/howto/obsolete-term/">OBO documentation</a>, with modifications to accommodate PaNET's CSV-based ontology
+    development workflow.</p>
         
-        <p>A term is retired because its presence is causing a problem in the PaNET ontology. For
+        <p>A term is obsoleted (deprecated) because its presence is causing a problem in the PaNET ontology. For
             example, the term may be badly defined, allowing multiple mutually incompatible
             interpretations on to what the term refers.</p>
         
@@ -130,15 +131,105 @@
             a technique that is available in one release will exist in all subsequent releases
             (see below on releasing).</p>
         
-        <p>Retiring a term is the process of adhering to this promise while, at the same time,
+        <p>Obsoleting a term is the process of adhering to this promise while, at the same time,
             acknowledging that a specific term should not be used any more.</p>
+
+        <p>To obsolete a term using the PaNET CSV file, follow these steps:</p>
+
+        <ol>
+            <li>Locate the row corresponding to the term to be obsoleted.
+                Retain the row and its original IRI.</li>
         
-        <p>Retiring a term involves <b>removing all its links</b> within the ontology and
-            </b>adding an annotation</b> to indicate the term is obsolete.</p>
+            <li>Under the <b>Deprecated</b> column, enter
+                <code>true</code> to mark the term as obsolete.</li>
         
-        <p>In some cases it is desirable to "simultaneously" retire a term while creating a new
+            <li>Under the <b>Obsoletion reason</b> column, enter the
+                appropriate reason using one of the following prefixed IRIs:
+        
+                <ul>
+                    <li><code>obo:IAO_0000103</code> &ndash;
+                        failed exploratory term</li>
+                    <li><code>obo:IAO_0000226</code> &ndash;
+                        placeholder removed</li>
+                    <li><code>obo:IAO_0000227</code> &ndash;
+                        terms merged</li>
+                    <li><code>obo:IAO_0000228</code> &ndash;
+                        term imported</li>
+                    <li><code>obo:IAO_0000229</code> &ndash;
+                        term split</li>
+                    <li><code>obo:OMO_0001000</code> &ndash;
+                        out of scope</li>
+                </ul>
+        
+                Detailed descriptions and guidance on selecting an appropriate
+                obsoletion reason can be found in the
+                <a href="https://oboacademy.github.io/obook/howto/obsolete-term/">
+                    OBO documentation</a>.
+            </li>
+        
+            <li>Provide a human-readable explanation of the obsoletion
+                under the <b>Comment</b> column.</li>
+
+            <li>Under the <b>Term tracker item</b> column, provide the
+                URL of the relevant GitHub issue documenting the
+                discussion or decision to obsolete the term,
+                if available.</li>
+        
+            <li>Prefix the term's label with <code>obsolete </code> and
+                its definition, if present, with <code>OBSOLETE. </code>
+                to clearly distinguish it from active terms while preserving
+                its original meaning.</li>
+        
+            <li>Where an appropriate replacement term exists, record its
+                IRI under the <b>Replaced by</b> column. Where no direct
+                replacement exists but alternative terms may be suitable,
+                use the <b>Consider</b> column to guide users.</li>
+            
+            <li>If the term is being obsoleted because it duplicates
+                an existing term, transfer all relevant alternative
+                labels (<code>skos:altLabel</code>) from the obsolete
+                term to the retained term. Where appropriate, also
+                add the original preferred label of the obsolete
+                term as an alternative label of the retained term.
+                Ensure that redundant or duplicate alternative
+                labels are not introduced. Once transferred, remove the alternative labels from
+                the obsolete term by clearing the corresponding columns
+                in the CSV file.</li>
+        
+            <li>Remove the logical axioms associated with the obsolete
+                term by clearing the <b>Parent IRI</b> and
+                <b>Equivalent</b> columns, as well as any other columns
+                that generate logical axioms.
+                
+                As an exception, when a term is obsoleted because it
+                duplicates a semantically equivalent term, record the
+                IRI of the retained term in the <b>Equivalent</b>
+                column to preserve backward compatibility and support
+                reasoning over legacy annotations. The retained term
+                must also be recorded in the <b>Replaced by</b> column.
+            </li>
+        
+            <li>Review all other terms in the CSV file that reference the
+                obsolete term. Update their parent classes and logical
+                definitions as needed to ensure that no active term
+                depends on the obsolete term.</li>
+        
+            <li>Regenerate the ontology from the updated CSV file and
+                perform the relevant validation and consistency checks.
+                Verify that the obsolete term retains its original IRI,
+                is marked as deprecated, and is no longer involved in
+                asserted logical axioms, except for an equivalence
+                axiom to the retained term where terms have been merged
+                to preserve backward compatibility.</li>
+        </ol>
+        
+        <p>Obsolete terms must not be used for new annotations. Users
+            should instead use the recommended replacement or alternative
+            terms, where available.</p>
+                
+        <p>In some cases it is desirable to "simultaneously" obsolete a term while creating a new
             term. An example is when an existing term is badly defined: the existing term (with a
-            bad definition) is retired while a new term (with a better definition) is added. Such
+            bad definition) is obsoleted while a new term (with a better definition) is added. Such
             a change in behaviour should be done as a single git commit, in order to indicate the
             close connection between these two activities.</p>
         
